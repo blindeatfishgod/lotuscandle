@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>杀死那个唱歌的莲花蜡烛</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@300;400;600&display=swap');
+
+  :root {
+    --pink: #f4a7b9;
+    --deep-pink: #e05c7a;
+    --coral: #ff7f6e;
+    --gold: #f5c842;
+    --cream: #fdf6ec;
+    --warm-white: #fffaf4;
+    --dark: #2a1a1f;
+    --mid: #5c3344;
+    --light-mid: #9e6070;
+    --glow: rgba(244,167,185,0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--dark);
+    color: var(--cream);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    line-height: 1.9;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 80%, rgba(224,92,122,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 20%, rgba(244,167,185,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 80% at 50% 50%, rgba(42,26,31,1) 0%, #1a0f12 100%);
+    z-index: -1;
+  }
+
+  #app {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+    min-height: 100vh;
+  }
+
+  /* === CANDLE ANIMATION === */
+  .candle-wrapper {
+    display: flex;
+    justify-content: center;
+    margin: 24px 0 32px;
+  }
+
+  .lotus-candle {
+    position: relative;
+    width: 120px;
+    height: 120px;
+  }
+
+  .petal {
+    position: absolute;
+    width: 36px;
+    height: 48px;
+    border-radius: 50% 50% 40% 40%;
+    background: linear-gradient(180deg, #f9c8d4 0%, #e8708a 100%);
+    left: 50%;
+    top: 50%;
+    transform-origin: bottom center;
+    animation: petalSway 3s ease-in-out infinite;
+    opacity: 0.92;
+  }
+
+  .petal:nth-child(1) { transform: translateX(-50%) translateY(-100%) rotate(0deg); animation-delay: 0s; }
+  .petal:nth-child(2) { transform: translateX(-50%) translateY(-100%) rotate(45deg); animation-delay: 0.3s; }
+  .petal:nth-child(3) { transform: translateX(-50%) translateY(-100%) rotate(90deg); animation-delay: 0.6s; }
+  .petal:nth-child(4) { transform: translateX(-50%) translateY(-100%) rotate(135deg); animation-delay: 0.9s; }
+  .petal:nth-child(5) { transform: translateX(-50%) translateY(-100%) rotate(180deg); animation-delay: 1.2s; }
+  .petal:nth-child(6) { transform: translateX(-50%) translateY(-100%) rotate(225deg); animation-delay: 1.5s; }
+  .petal:nth-child(7) { transform: translateX(-50%) translateY(-100%) rotate(270deg); animation-delay: 1.8s; }
+  .petal:nth-child(8) { transform: translateX(-50%) translateY(-100%) rotate(315deg); animation-delay: 2.1s; }
+
+  @keyframes petalSway {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.15); }
+  }
+
+  .led-center {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    background: radial-gradient(circle, #fff8c0, #f5c842, #e07820);
+    border-radius: 50%;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 12px 6px rgba(245,200,66,0.6), 0 0 30px 14px rgba(245,200,66,0.25);
+    animation: ledPulse 1.2s ease-in-out infinite;
+  }
+
+  @keyframes ledPulse {
+    0%, 100% { box-shadow: 0 0 12px 6px rgba(245,200,66,0.6), 0 0 30px 14px rgba(245,200,66,0.25); }
+    50% { box-shadow: 0 0 18px 10px rgba(245,200,66,0.8), 0 0 45px 20px rgba(245,200,66,0.35); }
+  }
+
+  /* singing note animation */
+  .note {
+    position: absolute;
+    font-size: 18px;
+    color: var(--gold);
+    animation: floatNote 2.5s ease-in-out infinite;
+    opacity: 0;
+  }
+  .note:nth-child(1) { top: -10px; left: 10px; animation-delay: 0s; }
+  .note:nth-child(2) { top: -20px; right: 5px; animation-delay: 0.8s; font-size: 14px; }
+  .note:nth-child(3) { top: 10px; right: -15px; animation-delay: 1.6s; font-size: 20px; }
+
+  @keyframes floatNote {
+    0% { opacity: 0; transform: translateY(0) rotate(-10deg); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-40px) rotate(15deg); }
+  }
+
+  /* === SONG TEXT === */
+  .song-text {
+    text-align: center;
+    color: var(--gold);
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    margin-bottom: 28px;
+    opacity: 0.8;
+    animation: songPulse 2.4s ease-in-out infinite;
+  }
+
+  @keyframes songPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  /* === TITLE === */
+  .game-title {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: clamp(22px, 5vw, 32px);
+    color: var(--pink);
+    text-align: center;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+    text-shadow: 0 0 20px var(--glow);
+  }
+
+  .game-subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--light-mid);
+    letter-spacing: 0.2em;
+    margin-bottom: 40px;
+  }
+
+  /* === STATS BAR === */
+  .stats-bar {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: rgba(92,51,68,0.4);
+    border: 1px solid rgba(244,167,185,0.2);
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--light-mid);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .stat-pill .val {
+    color: var(--pink);
+    font-weight: 600;
+    font-family: monospace;
+    font-size: 15px;
+  }
+
+  .stat-pill.danger .val { color: var(--coral); }
+
+  /* === CONTENT AREA === */
+  .scene-box {
+    background: rgba(255,250,244,0.04);
+    border: 1px solid rgba(244,167,185,0.12);
+    border-radius: 16px;
+    padding: 32px 36px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scene-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--pink), transparent);
+    opacity: 0.4;
+  }
+
+  .scene-label {
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--light-mid);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .scene-text {
+    font-size: 17px;
+    line-height: 2;
+    color: var(--cream);
+  }
+
+  .scene-text em {
+    color: var(--gold);
+    font-style: normal;
+    font-family: 'ZCOOL XiaoWei', serif;
+    letter-spacing: 0.1em;
+  }
+
+  .scene-text p { margin-bottom: 14px; }
+  .scene-text p:last-child { margin-bottom: 0; }
+
+  /* === CHOICES === */
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .choice-btn {
+    background: rgba(92,51,68,0.25);
+    border: 1.5px solid rgba(244,167,185,0.2);
+    border-radius: 12px;
+    padding: 16px 24px;
+    color: var(--cream);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    line-height: 1.6;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.22s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .choice-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(244,167,185,0.08), transparent);
+    opacity: 0;
+    transition: opacity 0.22s;
+  }
+
+  .choice-btn:hover {
+    border-color: var(--pink);
+    background: rgba(92,51,68,0.45);
+    transform: translateX(4px);
+    box-shadow: 0 0 20px rgba(244,167,185,0.1);
+  }
+
+  .choice-btn:hover::before { opacity: 1; }
+
+  .choice-btn:active { transform: translateX(2px) scale(0.99); }
+
+  .choice-letter {
+    display: inline-block;
+    width: 22px;
+    height: 22px;
+    background: var(--deep-pink);
+    border-radius: 50%;
+    text-align: center;
+    line-height: 22px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-right: 12px;
+    color: white;
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  /* === START BUTTON === */
+  .start-btn {
+    display: block;
+    margin: 0 auto;
+    background: linear-gradient(135deg, var(--deep-pink), var(--coral));
+    border: none;
+    border-radius: 50px;
+    padding: 16px 48px;
+    color: white;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 20px;
+    letter-spacing: 0.15em;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 24px rgba(224,92,122,0.4);
+  }
+
+  .start-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(224,92,122,0.55);
+  }
+
+  .start-btn:active { transform: translateY(0); }
+
+  /* === ENDING SCREEN === */
+  .ending-box {
+    background: rgba(255,250,244,0.04);
+    border: 1px solid rgba(244,167,185,0.15);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 24px;
+  }
+
+  .ending-title {
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 26px;
+    color: var(--pink);
+    margin-bottom: 6px;
+    letter-spacing: 0.1em;
+  }
+
+  .ending-type {
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    color: var(--light-mid);
+    margin-bottom: 24px;
+  }
+
+  .ending-text {
+    font-size: 17px;
+    line-height: 2;
+    color: var(--cream);
+    margin-bottom: 24px;
+  }
+
+  .ending-text em {
+    color: var(--gold);
+    font-style: normal;
+    font-family: 'ZCOOL XiaoWei', serif;
+  }
+
+  .ending-text p { margin-bottom: 14px; }
+  .ending-text p:last-child { margin-bottom: 0; }
+
+  .roll-reveal {
+    background: rgba(42,26,31,0.6);
+    border: 1px solid rgba(245,200,66,0.25);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-top: 20px;
+    font-size: 14px;
+    color: var(--light-mid);
+    line-height: 1.8;
+  }
+
+  .roll-reveal .roll-nums {
+    color: var(--gold);
+    font-family: monospace;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  /* === END BUTTONS === */
+  .end-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .end-btn {
+    border-radius: 10px;
+    padding: 14px 24px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1.5px solid;
+    letter-spacing: 0.05em;
+  }
+
+  .end-btn.primary {
+    background: linear-gradient(135deg, var(--deep-pink), var(--coral));
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 4px 16px rgba(224,92,122,0.3);
+  }
+
+  .end-btn.primary:hover {
+    box-shadow: 0 6px 24px rgba(224,92,122,0.5);
+    transform: translateY(-1px);
+  }
+
+  .end-btn.secondary {
+    background: transparent;
+    border-color: rgba(244,167,185,0.3);
+    color: var(--pink);
+  }
+
+  .end-btn.secondary:hover {
+    background: rgba(244,167,185,0.08);
+    border-color: var(--pink);
+  }
+
+  /* === CHANCE SCREEN === */
+  .chance-choices {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin: 24px 0;
+  }
+
+  .chance-btn {
+    flex: 1;
+    max-width: 160px;
+    background: rgba(92,51,68,0.3);
+    border: 2px solid rgba(244,167,185,0.3);
+    border-radius: 16px;
+    padding: 24px 16px;
+    color: var(--cream);
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 22px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.22s;
+    letter-spacing: 0.1em;
+  }
+
+  .chance-btn:hover {
+    border-color: var(--pink);
+    background: rgba(92,51,68,0.55);
+    transform: scale(1.04);
+  }
+
+  .dice-result {
+    text-align: center;
+    font-family: 'ZCOOL XiaoWei', serif;
+    font-size: 64px;
+    color: var(--gold);
+    margin: 16px 0;
+    text-shadow: 0 0 20px rgba(245,200,66,0.5);
+    animation: diceReveal 0.5s ease-out;
+  }
+
+  @keyframes diceReveal {
+    0% { transform: scale(0.5) rotate(-15deg); opacity: 0; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .dice-msg {
+    text-align: center;
+    font-size: 17px;
+    color: var(--cream);
+    margin-bottom: 20px;
+    line-height: 1.8;
+  }
+
+  /* === FAIL SCREEN === */
+  .fail-icon {
+    text-align: center;
+    font-size: 48px;
+    margin-bottom: 8px;
+    animation: failShake 0.5s ease;
+  }
+
+  @keyframes failShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+
+  /* === TRANSITIONS === */
+  .fade-in {
+    animation: fadeIn 0.4s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === DIALOGUE style for ending 14 === */
+  .dialogue {
+    font-style: italic;
+    color: #d4a0b0;
+  }
+
+  .song-reply {
+    color: var(--gold);
+    font-family: 'ZCOOL XiaoWei', serif;
+    display: block;
+    margin: 4px 0;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--mid); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  screen: 'intro',   // intro | game | ending | fail | chance
+  attrs: null,       // {a, b, c, c0}
+  chancePhase: 'pick', // pick | result
+  chanceW: null,
+  chanceChoice: null,
+  lastQuestion: null, // for back-navigation
+};
+
+// ============================================================
+// ATTR GENERATION
+// ============================================================
+function generateAttrs() {
+  // a+b+c=25, all different, b>=5, c>=3
+  let tries = 0;
+  while (tries < 10000) {
+    tries++;
+    const b = 5 + Math.floor(Math.random() * 13); // 5..17
+    const c = 3 + Math.floor(Math.random() * 10); // 3..12
+    const a = 25 - b - c;
+    if (a < 1) continue;
+    if (a === b || b === c || a === c) continue;
+    if (a + b + c !== 25) continue;
+    return { a, b, c, c0: c };
+  }
+  return { a: 10, b: 8, c: 7, c0: 7 };
+}
+
+// ============================================================
+// RENDER ENGINE
+// ============================================================
+function render() {
+  const app = document.getElementById('app');
+  app.className = 'fade-in';
+  // re-trigger animation
+  void app.offsetWidth;
+
+  if (state.screen === 'intro') renderIntro(app);
+  else if (state.screen === 'game') renderGame(app);
+  else if (state.screen === 'ending') renderEnding(app);
+  else if (state.screen === 'fail') renderFail(app);
+  else if (state.screen === 'chance') renderChance(app);
+}
+
+// ============================================================
+// INTRO
+// ============================================================
+function renderIntro(app) {
+  app.innerHTML = `
+    <h1 class="game-title">杀死那个唱歌的<br>莲花蜡烛</h1>
+
+    <div class="candle-wrapper">
+      <div class="lotus-candle">
+        <span class="note">♪</span>
+        <span class="note">♫</span>
+        <span class="note">♩</span>
+        <div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div>
+        <div class="petal"></div><div class="petal"></div>
+        <div class="led-center"></div>
+      </div>
+    </div>
+    <div class="song-text">祝你生日快乐——祝你生日快乐——</div>
+    <div class="scene-box">
+      <div class="scene-text">
+        <p>我们总希望自己的生日是一切顺利、快快乐乐的。然而在现实中，中国人的生日并不总是开心的。我们讲究阴阳平衡，即使在生日这样（不知为何大家都默认）值得庆祝的日子里，也不能高兴过了头。为了达到这种平衡，有的人收到了令人难堪的礼物，有的人被最好的朋友放了鸽子，有的人被老板留下来加班……更多的人说不出经历了什么特别难过的事，只是会淡淡地感觉这生日过得真没劲。</p>
+        <p>在以上种种会搞砸你生日的可能性中，你知道，有一个特别的存在。</p>
+        <p>如你所见，这是一朵用廉价塑料和中国人集体创伤制成的莲花蜡烛。点燃引线的瞬间，它缓缓展开，像一朵在荧光灯下盛放的工业之花。八片喷色不均、粉白渐变的花瓣次第打开，露出内芯几颗直径半厘米、但亮度约等于小型核聚变的LED灯珠。然后，它开始唱歌。</p>
+        <p><em>"祝你生日快乐——祝你生日快乐——"</em></p>
+        <p>曲调是不太准的，音色介于电子手表和洒水车凄厉的喇叭声之间。它的音量不至于让你捂住耳朵，但足以让你无法进行任何正常对话。据说这颗蜡烛内置的电池可以连续工作七十二小时。没有人知道这个数据是怎么测出来的，也没有人知道为什么要测。它防水、防摔、花瓣可以掰弯但无法折断，采用某种人类目前尚未完全理解的化合物制成。</p>
+        <p>蛋糕已经切完了。亲友们已经散去了。凌晨两点了，它还在唱。</p>
+        <p><em>"祝你生日快乐——"</em></p>
+        <p>你意识到，没有人告诉你怎么关掉它。</p>
+      </div>
+    </div>
+    <button class="start-btn" id="startBtn">开始过生日</button>
+  `;
+  document.getElementById('startBtn').onclick = () => {
+    state.attrs = generateAttrs();
+    state.screen = 'game';
+    state.currentNode = 'q1';
+    render();
+  };
+}
+
+// ============================================================
+// GAME NODES
+// ============================================================
+const nodes = {
+  q1: {
+    label: '第一问',
+    text: `<p>现在，轮到你收拾残局了。你打算拿这个吵死人的家伙怎么办？注意，你的机会并不多。一着不慎，满盘皆输。</p>`,
+    choices: [
+      { letter: 'A', text: '当成垃圾进行下一步处理。', next: 'q2' },
+      { letter: 'B', text: '不管它。爱怎么叫怎么叫！', next: 'check1' },
+      { letter: 'C', text: '仿生人会听见电子莲花叫吗？（放生到池塘里）', next: 'end3' },
+    ]
+  },
+  q2: {
+    label: '第二问',
+    text: `<p>你选了一条负责任但艰辛的路。但是相信我，只要足够小心，一定能把它关掉。接下来，你想先试试什么方法？</p>`,
+    choices: [
+      { letter: 'A', text: '先来点常规物理化学手段。（摔，砸，碾压，用电钻，用锯子，用斧头；酸，碱，高温高压，汽油，最好再来一把火）', next: 'check2' },
+      { letter: 'B', text: '垃圾不进垃圾桶还能去哪？', next: 'end6' },
+      { letter: 'C', text: '我总觉得没这么简单。', next: 'q3' },
+    ],
+    back: 'q1'
+  },
+  q3: {
+    label: '第三问',
+    text: `<p>是时候来点新花样了！老实说，你是不是早都想这么干了？</p>`,
+    choices: [
+      { letter: 'A', text: '"送"给你脑子里想到的第一个人。', next: 'end7' },
+      { letter: 'B', text: '带去公司。', next: 'end8' },
+      { letter: 'C', text: '我的直觉告诉我应该想想别的办法。', next: 'q4' },
+    ],
+    back: 'q2'
+  },
+  q4: {
+    label: '第四问',
+    text: `<p>好吧，你提到了直觉。你无法解释清楚它是怎么工作的，这让它在所有人类能力里显得格外可疑。科学家们发现它本质上是大量经验被压缩之后的快速调取，是模式识别在意识层面浮出水面之前的倒影。</p>
+    <p>它经常是对的，也经常是错的。麻烦在于，你事先永远不知道这次是哪种。有人说要相信直觉。有人说直觉不过是偏见穿了一件体面的外衣。这两种人在各自的人生里都犯过很多错误，只是犯的不是同一种。</p>
+    <p>它最常出现的时刻，就是当你站在某个岔路口，已经收集了所有能收集的信息时，理性给出了一个答案，然后你感到一阵轻微的恶心。那就是直觉，直觉永远随身带着一沓让你无话可说的免责声明。</p>
+    <p>现在，你的直觉告诉你——</p>`,
+    choices: [
+      { letter: 'A', text: '一定是遗漏了什么地方，再找找。', next: 'q5' },
+      { letter: 'B', text: '没时间犹豫了，我要干一些看起来很傻的事。', next: 'q6' },
+      { letter: 'C', text: '这种时候不是一般都会有个灯泡上面写着提示吗？', next: 'q7' },
+    ],
+    back: 'q3'
+  },
+  q5: {
+    label: '第五问',
+    text: `<p>你觉得所谓都市传说根本没那么可怕。你是个唯物主义战士，接受了九年义务制教育和三年极为充实的高中教育，甚至还上过大学，无论如何也算是个知识分子。尽管——</p>`,
+    choices: [
+      { letter: 'A', text: '科学：这个东西我在哪见过……', next: 'end9' },
+      { letter: 'B', text: '等待：它好像其实也没那么吵。', next: 'end10' },
+      { letter: 'C', text: '求援：解铃还须系铃人！', next: 'end11' },
+    ],
+    back: 'q4'
+  },
+  q6: {
+    label: '第六问',
+    text: `<p>直觉就是用来干这个的！快速决策，你的时间真的不多了。</p>`,
+    choices: [
+      { letter: 'A', text: '挑衅：就你会唱歌？', next: 'end12' },
+      { letter: 'B', text: '干扰：我看你就是太闲了才唱个不停。', next: 'end13' },
+      { letter: 'C', text: '解构：我是一个讲道理的人。', next: 'end14' },
+    ],
+    back: 'q4'
+  },
+  q7: {
+    label: '第七问',
+    text: `<p>为什么要给你提示？</p>`,
+    choices: [
+      { letter: 'A', text: '因为一般这种游戏都有一个作弊按钮，看个视频广告或者直接充钱就能用。', next: 'fail2' },
+      { letter: 'B', text: '因为我害怕选错。', next: 'fail3' },
+      { letter: 'C', text: '还是不要了。', next: 'back' },
+    ],
+    back: 'q4'
+  },
+  check1: { type: 'check', attr: 'a', threshold: 10, pass: 'end1', fail: 'end2' },
+  check2: { type: 'check', attr: 'b', threshold: 10, pass: 'end4', fail: 'end5' },
+};
+
+// ============================================================
+// ENDINGS DATA
+// ============================================================
+const endings = {
+  end1: {
+    title: '终结者',
+    type: '特殊结局',
+    fail: false,
+    text: `<p>一切都已无可挽回。没人知道这东西到底叫了几万亿年，因为大家都灭绝了。</p><p>好样的！</p>`
+  },
+  end2: {
+    title: '惺惺相惜',
+    type: '特殊结局',
+    fail: false,
+    text: `<p>这东西最终叫了一整年，在你第二年过生日的时候自己闭上了嘴。你敬它是个难得的对手，对它婉转的歌声产生了多余的情感，把它好好珍藏了起来。</p>`
+  },
+  end3: {
+    title: '成佛',
+    type: '特殊结局',
+    fail: false,
+    text: `<p>你想起曾在某个花哨网站上看到的赛博往生教广告，决定赐予这不屈的灵魂永恒的自由。于是你把莲花蜡烛拿下楼，放进了池塘。</p>
+    <p>你的耳根清净了几个月。可你没想到的是，那之后的第一个夏天，池塘里所有的莲花都学会了唱生日快乐歌，你觉得连蛤蟆都学会了几个音符。</p>
+    <p>总之，你不知道自己是不是产生了幻觉，但深深地后悔自己曾经作出的那个决定。你从不该小看莲花蜡烛的危害性，你从不该让它脱离自己的视线，你从不该把它放生进池塘。</p>
+    <p>不管你是否愿意，你最终精神失常了，逢人就唱生日快乐歌，讲你放生了一个莲花蜡烛；你的故事出了名，这引来了媒体，他们给了你一大堆钱，又骗走了不少；你成了赛博往生教的新神，他们为你打造了一个巨大的塑料莲花宝座，完全以你放生的那个莲花蜡烛为原型，连由于用料劣质产生的瑕疵都还原了；你们教每天的早课内容就是唱生日快乐歌。</p>
+    <p>在你升天后的几万年之间，你阴差阳错加入的赛博往生教进行了一百多次远征，上千次恐怖袭击和无数次宗教革命，最终更名生日快乐教，并且成为了世界第一宗教。</p>
+    <p>后人不知道你叫什么名字，但他们都管你叫<em>无量赛璐璐莲台往生圣佛</em>。</p>`
+  },
+  end4: {
+    title: '平庸之辈',
+    type: '特殊结局',
+    fail: false,
+    text: `<p>你想得太简单了。音乐停顿了零点五秒，然后以略微走调的方式继续。你蹲在地上盯着这堆破烂，听着它用不知道哪来的扩音器继续唱歌，第一次认真思考了一些形而上学问题。莲花蜡烛感觉被小看了，你感觉它在嘲笑你，而且声音越来越大，这让你无法忍受。</p>`
+  },
+  end5: {
+    title: '算你走运',
+    type: '成功结局',
+    fail: false,
+    success: true,
+    text: `<p>你运气不错，这家伙恰好是个软包。原本这些手段应该都不起作用的，但今天是你的幸运日，不知道到底哪个方法起了效果，但是它真的不再唱歌了。</p><p>无论如何，恭喜你成功了！</p>`
+  },
+  end6: {
+    title: '鸵鸟',
+    type: '特殊结局',
+    fail: false,
+    text: `<p>你像处理其他垃圾一样把它扔进了垃圾桶。一开始，你感觉一阵轻松，这能有什么难的？可是逐渐，你的良心开始不安。你是摆脱了它，可是你住在一楼的邻居怎么办？收垃圾的人怎么办？垃圾车的司机怎么办？垃圾填埋场的人怎么办？难道他们就活该是聋子，听不到莲花蜡烛富有穿透力的歌声？你开始觉得自己做得太不厚道。</p>
+    <p>没错，就是这样，关掉它是你的使命。你明知道它一开始唱就停不下来，但你还是决定点燃它。从那一瞬间开始，就不存在把它抛给其他人解决的选项。</p>
+    <p>你个不负责任的人！</p>`
+  },
+  end7: {
+    title: '伪善',
+    type: '特殊结局',
+    fail: false,
+    text: `<p>你戴着耳塞忍受了几个小时，然后天终于亮了。你把它郑重地包装好，送给住在对门儿女在外地打工独自一人的奶奶，对她说："奶奶你拿着吧，好看。"</p>
+    <p>第二天，你偶遇了正要出门的奶奶。她问你这个小塑料花怎么这么能唱，她准备放在佛龛旁边。莲花蜡烛虔诚地开始了它的宗教生涯。</p>`
+  },
+  end8: {
+    title: '忠言逆耳',
+    type: '特殊结局',
+    fail: false,
+    text: `<p>你戴着耳塞忍受了几个小时，然后天终于亮了。你把它装进袋子，放在办公室的公共茶水间。没有人知道是谁放的。没有人敢问，也没有人敢扔。它在茶水间住了十一天，见证了两次部门会议，一次离职，以及某个深夜还在加班的实习生第一次在工位落泪。后来它不知所踪，有人说它被带去了一个上级部门。（谁这么有胆？）你们办公室还给它补办了一个晋升欢送会。</p>`
+  },
+  end9: {
+    title: '经验主义',
+    type: '成功结局',
+    fail: false,
+    success: true,
+    text: `<p>你突然想起莲花蜡烛某两片花瓣中间有一个洞。用一根特定粗细的东西——比如缝衣服用的针，或者某根你一直随身带着但说不清为什么的牙签——精准插入，可以顶到内部的开关。</p>
+    <p>是的，你拆包装的时候就发现了，当时还以为是瑕疵。然而此时，或许是它卖力的歌唱激活了你的大脑，灼烧了你的感官，总之你灵机一动，想起家里有很多东西的复位开关都长这个样子……</p>
+    <p><em>"难道说……？"</em></p>
+    <p>你把牙签插进去。</p>
+    <p>它停了。你打败了它，但这只是因为它本来就有一个关闭的方式，并不意味着你有多聪明，顶多是经验丰富，外加善于联想。你本可以花十秒钟读一下开/关这一节，但说明书总是第一个被丢掉的东西。</p>
+    <p>不过无论如何，恭喜你成功了！</p>`
+  },
+  end10: {
+    title: '宁可信其有',
+    type: '成功结局',
+    fail: false,
+    success: true,
+    text: `<p>你查了一下，发现网上说莲花蜡烛的电池续航有足足七十二小时。你一边惊讶，一边决定验证这个数据。你不再给它施加影响，就把它放在桌上，该吃饭吃饭，该工作工作，学会在歌声里正常生活。</p>
+    <p>你习惯得很好，甚至开始整夜整夜地睡觉。七十二小时早就过了，但它好像还精神抖擞，你也逐渐不再关心究竟过去了多久。</p>
+    <p>某一天夜里，在你睡得正香的时候，它的音调开始下沉，像一个人说话越来越慢。最后一个音符拖得很长，然后就没有了。它的花瓣没有合上，保持盛开的姿态，只是不再唱歌了。</p>
+    <p>你早晨醒过来时，甚至过了很久才发现它已经不再唱歌了。你突然觉得有点惆怅，好像有点遗憾自己没能见证它没电的那一瞬间，也没能精确地测出它的电池续航到底有多长时间。</p>
+    <p>不过无论如何，恭喜你成功了！</p>`
+  },
+  end11: {
+    title: '宇宙中心',
+    type: '成功结局',
+    fail: false,
+    success: true,
+    text: `<p>作为一个现代人，你意识到，从客观角度来讲，这东西总得是从某个工厂里被生产出来的；而在这个国家，你不难想到该从哪开始找到它的制造者。你顺着包装盒上的模糊印刷，追溯到某个位于义乌的经销商，又在他们的主营商品进货单上找到一个看起来是在做各种蜡烛的工厂。</p>
+    <p>你尝试给工厂打了电话，可是没有人应答。你给那个厂子的地址发了一封措辞克制的投诉邮件。两天后，一个操着南方口音的中年男人给你打了电话，说他们厂现在不做这个了，改做宠物玩具了。然后他顿了一下，说："你往花瓣中间看，某两片中间有个小孔，用牙签捅一下。"</p>
+    <p>你没来得及细想宠物玩具的事，莲花蜡烛就永远地沉寂了下来。</p>
+    <p>不过无论如何，恭喜你成功了！</p>`
+  },
+  end12: {
+    title: '二重奏',
+    type: '成功结局',
+    fail: false,
+    success: true,
+    text: `<p>你突然受到了一种奇异的鼓动。你感觉它在炫耀歌喉，更可恶的是其实它唱得并不怎么样。你觉得自己比它唱得好听多了。</p>
+    <p>于是在万籁俱寂的凌晨，你鬼使神差地跟它对唱了起来。其实一开口你就后悔了，觉得自己真是蠢透了，要么就是终于疯了。当你唱完激昂的第三句时，它突然安静了，留下你一个人脱口而出的第四句"祝你"悬在半空。你感到很尴尬，但是出于一种羞耻、半恼、信念感、胜负欲以及破罐子破摔的复杂心理，你最终还是硬着头皮唱完了。</p>
+    <p>也许只是巧合，也许是因为你的唱功确实更胜一筹，总之莲花蜡烛再也没把那最后一句唱完。</p>
+    <p>不过无论如何，恭喜你成功了！</p>`
+  },
+  end13: {
+    title: '合群',
+    type: '成功结局',
+    fail: false,
+    success: true,
+    text: `<p>你把它放在一盆植物旁边。没有经过深思熟虑，只是家里没有别的地方放了。</p>
+    <p>但你潜意识里觉得，一个停不下来的东西，可能只是太闲了，想找点事情做，释放一下无处浪费的精力。再说了，虽然材质不同，莲花蜡烛就不能是一种植物吗？也许它是太孤独了，让它呆在同伴身边有什么不好？</p>
+    <p>一周后你发现你那盆植物长得很好，甚至好得有点反常，叶子呈现很有精神的深绿色，看起来容光焕发。你蹲下来看了一会儿，没有得出任何结论，但是又搬来了第二盆，放在它另一侧。然后是第三盆。你告诉自己这只是实验。</p>
+    <p>某天早上你醒来，发现安静了。你在床上躺了一会儿，想不起来它是什么时候停的。昨晚睡着之前还在唱，再之前也在唱，但现在不唱了，就好像它们在你睡着之后悄悄完成了什么交接，然后退场了。你走过去看了看它，又看了看那几盆植物。植物都活得好好的，出于某种感激，你没有把莲花蜡烛挪走。</p>
+    <p>不过无论如何，恭喜你成功了！</p>`
+  },
+  end14: {
+    title: '公共演讲',
+    type: '成功结局',
+    fail: false,
+    success: true,
+    text: `<p class="dialogue">"你好，"</p>
+    <p class="dialogue">"首先我想说，你今天表现得非常好。我是说，非常，非常好。花瓣打开得很顺滑，灯也很亮，歌也唱得很……完整。这些我都看在眼里，也很感激。"</p>
+    <p class="dialogue">"但是现在是凌晨两点多了。"</p>
+    <p class="dialogue">"我知道这对你来说可能不是一个有意义的时间节点，你可能没有时间的概念，你怎么可能有呢？这完全可以理解，我不怪你。但对我来说，凌晨两点意味着我可能会在早上八点的那个会议当着老板的面昏倒，意味着我现在应该处于睡眠状态，意味着我的大脑已经运转了将近十九个小时，而你——"</p>
+    <p class="dialogue">"唉，你还在唱。"</p>
+    <p class="dialogue">"我很欣赏你的敬业。真的。很少有人能像你一样自愿加班到这么晚。但我需要你理解一件事，就是——生日已经结束了。它在昨天晚上十一点五十九分正式结束了，现在从法律意义和公历意义上来说，今天对我来说已经是另一个普通的日子了，跟我的生日没有任何关系，所以你现在唱的这首歌，从某种角度来说，已经是在祝贺一件不存在的事情了。"</p>
+    <p class="dialogue">"我已经在小区楼群里道过歉了，他们……他们没有直接说什么，但我听到有人拍了一下墙。"</p>
+    <p class="dialogue">"你看，这就是我想跟你讲的，这不只是我一个人的问题，这涉及到周围其他人的休息权，涉及到基本的社区公约，涉及到——"</p>
+    <p class="dialogue">"好，我知道你还在唱，我能听到，我就在你旁边，我当然能听到。"</p>
+    <p class="dialogue">"我只是希望你能考虑一下。作为一个……作为一个蜡烛，你的使命已经完成了。你让我感到了节日的气氛，你见证了蛋糕被切开，你做了你应该做的一切，你做得很好，没有人能否认这一点。你现在完全可以休息了，你值得休息，每个人都值得休息，包括你，包括我——"</p>
+    <p class="dialogue">"我现在非常需要休息。"</p>
+    <p class="dialogue">"求你了。"</p>
+    <p><em>祝你生日快乐——</em></p>
+    <p class="dialogue">"我说的是求你了。"</p>
+    <p class="dialogue">"好，我理解，你还在唱，好，没关系，我只是想让你知道我的立场，沟通本身是有价值的，即使沟通没有立竿见影的效果，我认为我们今晚的对话还是颇有建设性的……"</p>
+    <p><em>祝你生日快乐——</em></p>
+    <p class="dialogue">"……对。祝我生日快乐。谢谢。晚安。"</p>
+    <p><em>祝你生日快乐——</em></p>
+    <p class="dialogue">"我真的要睡觉去了。希望你不会觉得我是个神经病。"</p>
+    <p><em>祝你生日快乐。</em></p>
+    <p class="dialogue">"……？"</p>
+    <p>莲花蜡烛停下了。</p>
+    <p>看吧，真诚是永远有用的。</p>
+    <p>无论如何，恭喜你成功了！</p>`
+  },
+  fail2: {
+    title: '干涸',
+    type: '失败结局',
+    fail: true,
+    text: `<p>咱们发挥一下想象力，好吗？</p>`
+  },
+  fail3: {
+    title: '此路不通',
+    type: '失败结局',
+    fail: true,
+    text: `<p>你以为选这个就是对的吗？不行，老老实实再玩一遍。</p>`
+  },
+};
+
+// ============================================================
+// RENDER GAME
+// ============================================================
+function renderGame(app) {
+  const { attrs, currentNode } = state;
+
+  // check c
+  if (attrs.c <= 0 && currentNode !== 'fail_c') {
+    state.currentEndingId = 'fail_c';
+    state.screen = 'fail';
+    render();
+    return;
+  }
+
+  const node = nodes[currentNode];
+
+  // handle checks
+  if (node && node.type === 'check') {
+    const val = attrs[node.attr];
+    const dest = val > node.threshold ? node.pass : node.fail;
+    state.currentEndingId = dest;
+    state.screen = 'ending';
+    render();
+    return;
+  }
+
+  const stepsLeft = attrs.c;
+  const dangerClass = stepsLeft <= 3 ? 'danger' : '';
+
+  app.innerHTML = `
+    <h1 class="game-title" style="font-size:22px;margin-bottom:24px;">杀死那个唱歌的莲花蜡烛</h1>
+    <div class="stats-bar">
+      <div class="stat-pill ${dangerClass}">
+        ⏳ 剩余机会 <span class="val">${stepsLeft}</span>
+      </div>
+    </div>
+    <div class="scene-box">
+      <div class="scene-label">${node.label}</div>
+      <div class="scene-text">${node.text}</div>
+    </div>
+    <div class="choices" id="choices"></div>
+  `;
+
+  const choicesEl = document.getElementById('choices');
+  node.choices.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `<span class="choice-letter">${c.letter}</span>${c.text}`;
+    btn.onclick = () => handleChoice(c.next, currentNode);
+    choicesEl.appendChild(btn);
+  });
+}
+
+function handleChoice(next, fromNode) {
+  if (next === 'back') {
+    const node = nodes[fromNode];
+    if (node && node.back) {
+      state.currentNode = node.back;
+      // back doesn't cost steps
+      render();
+    }
+    return;
+  }
+
+  // check if it's a fail screen directly
+  if (next === 'fail2' || next === 'fail3') {
+    state.currentEndingId = next;
+    state.screen = 'ending';
+    render();
+    return;
+  }
+
+  // deduct step
+  state.attrs.c -= 1;
+
+  if (next.startsWith('end') || next.startsWith('fail')) {
+    state.currentEndingId = next;
+    state.screen = 'ending';
+  } else if (next.startsWith('check')) {
+    state.currentNode = next;
+    state.screen = 'game';
+  } else {
+    state.currentNode = next;
+    state.lastQuestion = fromNode;
+    state.screen = 'game';
+  }
+  render();
+}
+
+// ============================================================
+// RENDER ENDING
+// ============================================================
+function renderEnding(app) {
+  const id = state.currentEndingId;
+  const ending = endings[id];
+  const { attrs } = state;
+  const isFail = ending.fail;
+  const isSuccess = ending.success;
+
+  const rollText = `本局 roll 点：电池耐久 ${attrs.a}，抗性强度 ${attrs.b}，伤害数值 ${attrs.c0}（剩余 ${attrs.c}）`;
+  const rollComment = isFail
+    ? '如果你失败了，这不完全是你的责任。'
+    : '如果你成功了，别以为这全是你的功劳。';
+
+  const endIcon = isFail ? '🕯️' : (isSuccess ? '🌸' : '✨');
+
+  app.innerHTML = `
+    <div class="fail-icon">${endIcon}</div>
+    <div class="ending-box">
+      <div class="ending-title">${ending.title}</div>
+      <div class="ending-type">${ending.type}</div>
+      <div class="ending-text">${ending.text}</div>
+      <div class="roll-reveal">
+        <span class="roll-nums">${rollText}</span><br>
+        ${rollComment}
+      </div>
+    </div>
+    <div class="end-btns" id="endBtns"></div>
+  `;
+
+  const btns = document.getElementById('endBtns');
+
+  if (isFail) {
+    // fail: two buttons
+    const b1 = document.createElement('button');
+    b1.className = 'end-btn primary';
+    b1.textContent = '这不对，再来！';
+    b1.onclick = () => {
+      state = { screen: 'game', attrs: generateAttrs(), currentNode: 'q1', lastQuestion: null, chancePhase: 'pick', chanceW: null, chanceChoice: null };
+      render();
+    };
+    btns.appendChild(b1);
+
+    const b2 = document.createElement('button');
+    b2.className = 'end-btn secondary';
+    b2.textContent = '求你了，让我返回上一步吧，我不想重新再来了';
+    b2.onclick = () => {
+      state.screen = 'chance';
+      state.chancePhase = 'pick';
+      render();
+    };
+    btns.appendChild(b2);
+  } else {
+    const b1 = document.createElement('button');
+    b1.className = 'end-btn primary';
+    b1.textContent = '重新开始';
+    b1.onclick = () => {
+      state = { screen: 'intro', attrs: null, currentNode: null, lastQuestion: null, chancePhase: 'pick', chanceW: null, chanceChoice: null };
+      render();
+    };
+    btns.appendChild(b1);
+  }
+}
+
+// ============================================================
+// RENDER FAIL (c=0)
+// ============================================================
+function renderFail(app) {
+  const { attrs } = state;
+  const rollText = `本局 roll 点：电池耐久 ${attrs.a}，抗性强度 ${attrs.b}，伤害数值 ${attrs.c0}（剩余 ${attrs.c}）`;
+
+  app.innerHTML = `
+    <div class="fail-icon" style="animation:failShake 0.5s ease;">💀</div>
+    <div class="ending-box">
+      <div class="ending-title">枯萎</div>
+      <div class="ending-type">失败结局</div>
+      <div class="ending-text">
+        <p>太迟了。你失败了。我说过，你的机会并不多。</p>
+      </div>
+      <div class="roll-reveal">
+        <span class="roll-nums">${rollText}</span><br>
+        如果你失败了，这不完全是你的责任。
+      </div>
+    </div>
+    <div class="end-btns" id="endBtns"></div>
+  `;
+
+  const btns = document.getElementById('endBtns');
+
+  const b1 = document.createElement('button');
+  b1.className = 'end-btn primary';
+  b1.textContent = '这不对，再来！';
+  b1.onclick = () => {
+    state = { screen: 'game', attrs: generateAttrs(), currentNode: 'q1', lastQuestion: null, chancePhase: 'pick', chanceW: null, chanceChoice: null };
+    render();
+  };
+  btns.appendChild(b1);
+
+  const b2 = document.createElement('button');
+  b2.className = 'end-btn secondary';
+  b2.textContent = '求你了，让我返回上一步吧，我不想重新再来了';
+  b2.onclick = () => {
+    state.screen = 'chance';
+    state.chancePhase = 'pick';
+    render();
+  };
+  btns.appendChild(b2);
+}
+
+// ============================================================
+// RENDER CHANCE
+// ============================================================
+function renderChance(app) {
+  if (state.chancePhase === 'pick') {
+    app.innerHTML = `
+      <h1 class="game-title" style="font-size:24px;margin-bottom:16px;">给你一次机会</h1>
+      <div class="scene-box">
+        <div class="scene-text">
+          <p>好吧，好吧。只有一次机会。选一个吧。</p>
+        </div>
+      </div>
+      <div class="chance-choices">
+        <button class="chance-btn" id="oddBtn">奇数</button>
+        <button class="chance-btn" id="evenBtn">偶数</button>
+      </div>
+    `;
+    document.getElementById('oddBtn').onclick = () => resolveChance('odd');
+    document.getElementById('evenBtn').onclick = () => resolveChance('even');
+  } else {
+    // result
+    const w = state.chanceW;
+    const choice = state.chanceChoice;
+    const wIsOdd = w % 2 === 1;
+    const win = (choice === 'odd' && wIsOdd) || (choice === 'even' && !wIsOdd);
+
+    app.innerHTML = `
+      <h1 class="game-title" style="font-size:24px;margin-bottom:16px;">给你一次机会</h1>
+      <div class="scene-box">
+        <div class="scene-text">
+          <p>你选了${choice === 'odd' ? '奇数' : '偶数'}。</p>
+        </div>
+      </div>
+      <div class="dice-result">${w}</div>
+      <div class="dice-msg">${win ? '运气还不错。' : '你今天运气不好。'}</div>
+      <div class="end-btns" id="chanceBtns"></div>
+    `;
+
+    const btns = document.getElementById('chanceBtns');
+    if (win) {
+      const b = document.createElement('button');
+      b.className = 'end-btn primary';
+      b.textContent = '返回上一步';
+      b.onclick = () => {
+        // go back to last question, restore c+=w
+        state.attrs.c += w;
+        const prev = state.lastQuestion || 'q1';
+        // find back of current node
+        const curNode = nodes[state.currentNode];
+        const backNode = curNode && curNode.back ? curNode.back : prev;
+        state.currentNode = backNode;
+        state.screen = 'game';
+        render();
+      };
+      btns.appendChild(b);
+    } else {
+      const b = document.createElement('button');
+      b.className = 'end-btn primary';
+      b.textContent = '重新开始';
+      b.onclick = () => {
+        state = { screen: 'game', attrs: generateAttrs(), currentNode: 'q1', lastQuestion: null, chancePhase: 'pick', chanceW: null, chanceChoice: null };
+        render();
+      };
+      btns.appendChild(b);
+    }
+  }
+}
+
+function resolveChance(choice) {
+  const w = 1 + Math.floor(Math.random() * 6);
+  state.chanceW = w;
+  state.chanceChoice = choice;
+  state.chancePhase = 'result';
+  render();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+render();
+</script>
+</body>
+</html>
